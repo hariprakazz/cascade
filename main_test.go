@@ -6,6 +6,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"sort"
 	"strings"
 	"testing"
@@ -144,8 +145,8 @@ func TestLoadGraphSkipsBuildTaggedFile(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	linuxOnly := "//go:build linux\n\npackage auth\n\nimport \"github.com/hariprakazz/cascade/packages/dashboard\"\n"
-	if err := os.WriteFile(filepath.Join(authDir, "linux_only.go"), []byte(linuxOnly), 0644); err != nil {
+	hostExcluded := "//go:build !" + runtime.GOOS + "\n\npackage auth\n\nimport \"github.com/hariprakazz/cascade/packages/dashboard\"\n"
+	if err := os.WriteFile(filepath.Join(authDir, "excluded.go"), []byte(hostExcluded), 0644); err != nil {
 		t.Fatal(err)
 	}
 

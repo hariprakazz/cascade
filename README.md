@@ -1,5 +1,7 @@
 # cascade
 
+[![ci](https://github.com/hariprakazz/cascade/actions/workflows/ci.yml/badge.svg)](https://github.com/hariprakazz/cascade/actions/workflows/ci.yml)
+
 Cascade tells you which packages in your monorepo actually need rebuilding after a change.
 
 Most CI pipelines rebuild everything on every push. That's slow and wasteful.
