@@ -59,7 +59,7 @@ func main() {
 		fmt.Fprintf(os.Stderr, "error: couldn't read go.mod: %v\n", err)
 		os.Exit(1)
 	}
-	modulePrefix := modulePath + "/" + *pkgsDir + "/"
+	modulePrefix := buildModulePrefix(modulePath, *pkgsDir)
 
 	graph, err := loadGraph(*pkgsDir, modulePrefix)
 	if err != nil {
@@ -72,8 +72,8 @@ func main() {
 	changed := []string{}
 	seen := map[string]bool{}
 	for _, f := range files {
-		pkg := getPackage(f)
-		if !seen[pkg] && pkg != "root" {
+		pkg, ok := findPackage(f, *pkgsDir, graph)
+		if ok && !seen[pkg] {
 			seen[pkg] = true
 			changed = append(changed, pkg)
 		}

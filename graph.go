@@ -3,7 +3,6 @@ package main
 import (
 	"encoding/json"
 	"fmt"
-	"go/build"
 	"go/parser"
 	"go/token"
 	"os"
@@ -100,79 +99,6 @@ func parseDubDeps(filePath string) ([]string, error) {
 	}
 	sort.Strings(deps)
 	return deps, nil
-}
-
-func loadGraph(dir, modulePrefix string) (map[string][]string, error) {
-	graph := map[string][]string{}
-	entries, err := os.ReadDir(dir)
-	if err != nil {
-		return nil, err
-	}
-	for _, e := range entries {
-		if !e.IsDir() {
-			continue
-		}
-		pkgName := e.Name()
-		pkgDir := filepath.Join(dir, pkgName)
-
-		files, err := os.ReadDir(pkgDir)
-		if err != nil {
-			continue
-		}
-
-		depSet := map[string]bool{}
-		for _, f := range files {
-			if f.IsDir() {
-				continue
-			}
-			name := f.Name()
-
-			if name == "dub.json" {
-				deps, err := parseDubDeps(filepath.Join(pkgDir, name))
-				if err != nil {
-					continue
-				}
-				for _, d := range deps {
-					depSet[d] = true
-				}
-				continue
-			}
-
-			if name == "Cargo.toml" {
-				deps, err := parseCargoDeps(filepath.Join(pkgDir, name))
-				if err != nil {
-					continue
-				}
-				for _, d := range deps {
-					depSet[d] = true
-				}
-				continue
-			}
-
-			if !strings.HasSuffix(name, ".go") || strings.HasSuffix(name, "_test.go") {
-				continue
-			}
-			match, err := build.Default.MatchFile(pkgDir, name)
-			if err != nil || !match {
-				continue
-			}
-			deps, err := parseImports(filepath.Join(pkgDir, name), modulePrefix)
-			if err != nil {
-				continue
-			}
-			for _, d := range deps {
-				depSet[d] = true
-			}
-		}
-
-		deps := []string{}
-		for d := range depSet {
-			deps = append(deps, d)
-		}
-		sort.Strings(deps)
-		graph[pkgName] = deps
-	}
-	return graph, nil
 }
 
 func findAffected(changed []string, graph map[string][]string) []string {
