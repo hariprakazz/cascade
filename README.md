@@ -39,6 +39,12 @@ The dependency graph is not hardcoded to this repo. `modulePrefix` is derived
 from the target repo's own `go.mod`, and `--packages-dir` lets you point
 cascade at any repo's actual package layout.
 
+## nested packages
+
+A package is any directory under `--packages-dir` that holds a non-test `.go` file, a `Cargo.toml` or a `dub.json`. Its name is its path relative to that directory, with slashes, so `markup/goldmark` is a package of its own, separate from `markup`. A changed file belongs to the longest package directory that contains it. Files outside the packages directory (docs, CI config, `go.mod`) are ignored. Directories starting with `.` or `_`, and `testdata`, `vendor` and `node_modules`, are skipped.
+
+Use `--packages-dir=.` for a repo whose packages live at the root. The default `packages` layout behaves exactly as before.
+
 ## install
 
 ```bash
@@ -64,7 +70,7 @@ flags:
 - `--base`, base ref to diff against (default `HEAD~1`)
 - `--head`, head ref (default `HEAD`)
 - `--format`, `plain` (default), `json`, or `github-matrix`
-- `--packages-dir`, directory containing packages, relative to repo root (default `packages`)
+- `--packages-dir`, directory containing packages, relative to repo root (default `packages`, use `.` for packages at the root, nested packages supported)
 
 `--format=github-matrix` outputs a plain JSON array of affected package names,
 consumable directly in a matrix strategy. See
@@ -73,6 +79,8 @@ runs cascade to generate the matrix, a second job fans out a build per
 affected package.
 
 ## benchmark
+
+### synthetic fixture
 
 `benchmark/generate.sh` builds a reproducible 11-package multi-language fixture
 repo (Go, Rust, D) with real cross-package dependency chains and real commit
@@ -91,9 +99,47 @@ A core-package change legitimately affects most of the graph, and cascade
 reports that honestly instead of pretending otherwise. The real savings show
 up on leaf and mid-tier changes, which are far more common day to day.
 
+### real repo: gohugoio/hugo
+
+Run at commit `b3d0a6df0` with `--packages-dir=.`. Cascade finds 192 packages. For 8 recent non-merge commits I compared its affected set against a reverse-dependency calculation built separately from `go list`, using the same rules (non-test imports, host OS build tags). All 8 matched exactly.
+
+| commit | area (from subject) | files | packages changed | affected |
+|---|---|---|---|---|
+| `61e3122e3` | common/urls | 2 | 1 | 117 |
+| `b44b698ec` | tpl/collections | 2 | 1 | 6 |
+| `c9ac14cd2` | markup/goldmark | 6 | 5 | 88 |
+| `89d292190` | resources/page | 2 | 1 | 60 |
+| `d3d8d0f2a` | hugolib | 2 | 1 | 4 |
+| `5fa3adb47` | markup/goldmark | 3 | 2 | 79 |
+| `4918c1cf7` | tpl/tplimpl | 4 | 2 | 45 |
+| `6a4c7d542` | resources/page | 4 | 4 | 91 |
+
+One change affected between 4 and 117 of the 192 packages. The cascade process took about 36 ms per run on a MacBook Air (502 ms on the first, cold run). That measures cascade only, not `go list`, and is not a comparison against another tool.
+
+The cross-check shares cascade's rules, so it validates the graph and the traversal. It does not prove the affected set is the right set of things to test.
+
+To reproduce:
+
+    git clone https://github.com/gohugoio/hugo /tmp/hugo
+    git clone https://github.com/hariprakazz/cascade /tmp/cascade
+    cd /tmp/cascade && go build -o /tmp/cascade-hugo .
+    cd /tmp/hugo
+    python3 /tmp/cascade/benchmark/hugo-crosscheck.py 61e3122e3 b44b698ec c9ac14cd2
+
+The script checks out each commit it is given, then returns to `master`.
+
+limits:
+
+- Go imports only, with build tags for the host OS. A directory whose files are all excluded still counts as a package: Hugo's `deploy` sits behind the `withdeploy` tag, so cascade counts 192 packages where `go list` counts 191.
+- Test files are excluded, so a package used only by another package's tests is not marked affected.
+- Go files directly in the packages directory (Hugo's root package), `go.mod`, `go.sum` and non-Go files report nothing. Dependency bumps therefore affect no package.
+- Vendor and cgo are not handled.
+- Rust and D dependencies are matched by bare name, so they only link to top-level package names.
+- Eight commits is a small sample.
+
 ## status
 
-21 passing unit tests cover graph traversal, import parsing across all three
+27 passing tests (unit and end to end) cover graph traversal, import parsing across all three
 languages, build-constraint filtering, test-file exclusion, and the git edge
 cases above. Building this in public alongside my GSoC 2026 work on the D
 language's build tooling.
@@ -106,7 +152,8 @@ language's build tooling.
 - [x] Rust (`Cargo.toml`) support
 - [x] D (`dub.json`) support
 - [x] rename, merge-commit, and shallow-clone correctness
-- [x] benchmark against a reproducible multi-language fixture (no real public repo fit cascade's model)
+- [x] benchmark against a reproducible multi-language fixture
+- [x] nested package support and a cross-checked run on gohugoio/hugo
 - [x] `--format=github-matrix` and GitHub Actions integration
 - [x] Homebrew install (tap points at this repo directly, no separate tap repo)
 - [ ] `--visualize`, print the dependency tree
