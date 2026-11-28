@@ -63,7 +63,7 @@ Go imports are matched against the module path in the target repo's own `go.mod`
 
 ### gohugoio/hugo
 
-Run at commit `b3d0a6df0` with `--packages-dir .`. Cascade finds 192 packages. For 8 recent non-merge commits, its affected set was compared against a reverse-dependency calculation built separately from `go list` with the same rules (non-test imports, host OS build tags). All 8 matched.
+At commit `b3d0a6df0`, run with `--packages-dir .`, cascade finds 192 packages. For 8 recent non-merge commits, its affected set was compared against a reverse-dependency calculation built separately from `go list` with the same rules (non-test imports, host OS build tags). All 8 matched.
 
 | commit | area | files | packages changed | affected |
 |---|---|---|---|---|
@@ -102,11 +102,3 @@ The script checks out each commit it is given, then returns to `master`.
 - Vendor and cgo are not handled.
 - Rust and D dependencies are matched by bare name, so they only link to top-level package names.
 - The Hugo benchmark covers 8 commits.
-
-## status
-
-27 tests (unit and end to end) cover graph traversal, import parsing for all three languages, build constraints, test-file exclusion, nested packages and the git cases above. CI runs on Linux and macOS.
-
-## roadmap
-
-- `--visualize`, print the dependency tree
