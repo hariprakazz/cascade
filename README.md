@@ -65,7 +65,7 @@ cascade --base=main --packages-dir=apps
 or, without installing:
 
 ```bash
-go run main.go --base=main
+go run . --base=main
 ```
 
 flags:
@@ -103,7 +103,7 @@ up on leaf and mid-tier changes, which are far more common day to day.
 
 ### real repo: gohugoio/hugo
 
-Run at commit `b3d0a6df0` with `--packages-dir=.`. Cascade finds 192 packages. For 8 recent non-merge commits I compared its affected set against a reverse-dependency calculation built separately from `go list`, using the same rules (non-test imports, host OS build tags). All 8 matched exactly.
+At commit `b3d0a6df0`, run with `--packages-dir .`, cascade finds 192 packages. For 8 recent non-merge commits I compared its affected set against a reverse-dependency calculation built separately from `go list`, using the same rules (non-test imports, host OS build tags). All 8 matched exactly.
 
 | commit | area (from subject) | files | packages changed | affected |
 |---|---|---|---|---|
