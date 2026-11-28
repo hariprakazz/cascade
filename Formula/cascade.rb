@@ -1,28 +1,28 @@
 class Cascade < Formula
   desc "Detects which packages in a monorepo are affected by a git change"
   homepage "https://github.com/hariprakazz/cascade"
-  version "0.1.1"
+  version "0.1.3"
   license "MIT"
 
   on_macos do
     on_arm do
-      url "https://github.com/hariprakazz/cascade/releases/download/v0.1.1/cascade_Darwin_arm64.tar.gz"
-      sha256 "5aea22ff2caa5e43cb36317ff6795a2d270351431e4d05738a632c6087671ae3"
+      url "https://github.com/hariprakazz/cascade/releases/download/v0.1.3/cascade_Darwin_arm64.tar.gz"
+      sha256 "9b32ee4a82624c6ce55b7e9f545cebcdfeee728b9b6b335d56a79a9b35fc399e"
     end
     on_intel do
-      url "https://github.com/hariprakazz/cascade/releases/download/v0.1.1/cascade_Darwin_x86_64.tar.gz"
-      sha256 "86a511d6f8c98badf235fafb062714b36b64307644909a75d222812e4e5a82c8"
+      url "https://github.com/hariprakazz/cascade/releases/download/v0.1.3/cascade_Darwin_x86_64.tar.gz"
+      sha256 "02f3e667a96a875c7831da5e29f7202d154b95ff90cabd50b6a49dff54cd2636"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/hariprakazz/cascade/releases/download/v0.1.1/cascade_Linux_arm64.tar.gz"
-      sha256 "e6da53bc18ea5ed46f4ab5dd5054939094bc717952199f07824b2063ec9441d1"
+      url "https://github.com/hariprakazz/cascade/releases/download/v0.1.3/cascade_Linux_arm64.tar.gz"
+      sha256 "aed720d2b8cf37681601da4c07fc404e04717d92135a0838dba8c9b520af4134"
     end
     on_intel do
-      url "https://github.com/hariprakazz/cascade/releases/download/v0.1.1/cascade_Linux_x86_64.tar.gz"
-      sha256 "cc678987c1c6f1a5f26ecb769064b53c4b89f4785c33cfb9058c6532831625a8"
+      url "https://github.com/hariprakazz/cascade/releases/download/v0.1.3/cascade_Linux_x86_64.tar.gz"
+      sha256 "50d946c61533f2dd0d8e19757731411a6399bbc5d870b9add385865570206cdb"
     end
   end
 
